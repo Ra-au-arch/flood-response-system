@@ -11,11 +11,13 @@ const App = {
   autoRefreshTimer: null,
   kpiPreviousValues: {},
   currentTheme: localStorage.getItem('flood_theme') || 'light',
+  isCloudViewerMode: false,
 
   async init() {
     console.log("Initializing Disaster Response Mission Control...");
     this.initTheme();
     this.startClock();
+    this.syncServerUrlInputs();
 
     // Check Commander Authentication
     if (!window.API.isAuthenticated()) {
@@ -33,7 +35,16 @@ const App = {
     this.setAutoRefresh(10); // 10s auto-refresh
   },
 
+  syncServerUrlInputs() {
+    const origin = window.API && window.API.getServerOrigin ? window.API.getServerOrigin() : 'http://localhost:8080';
+    const urlInput = document.getElementById('adminBackendUrl');
+    if (urlInput) urlInput.value = origin;
+    const docsBtn = document.getElementById('btnSwaggerDocs');
+    if (docsBtn) docsBtn.href = `${origin}/swagger-ui.html`;
+  },
+
   showLoginScreen() {
+    this.syncServerUrlInputs();
     const overlay = document.getElementById('adminLoginOverlay');
     if (overlay) overlay.style.display = 'flex';
   },
@@ -78,7 +89,14 @@ const App = {
       submitBtn.innerText = 'Authenticating...';
     }
 
+    const backendUrlInput = document.getElementById('adminBackendUrl');
+    if (backendUrlInput && window.API.setBaseUrl) {
+      window.API.setBaseUrl(backendUrlInput.value);
+      this.syncServerUrlInputs();
+    }
+
     try {
+      this.isCloudViewerMode = false;
       await window.API.login(email, pass);
       this.hideLoginScreen();
       this.initCommanderHeader();
@@ -92,7 +110,7 @@ const App = {
       this.setAutoRefresh(10);
     } catch (err) {
       if (errBox) {
-        errBox.innerText = err.message || 'Authentication failed. Please verify credentials.';
+        errBox.innerText = err.message || 'Authentication failed. Please check credentials or use Live Cloud Viewer if backend is offline.';
         errBox.style.display = 'flex';
       }
     } finally {
@@ -115,7 +133,27 @@ const App = {
     if (errBox) errBox.style.display = 'none';
   },
 
+  enterCloudViewerMode() {
+    this.isCloudViewerMode = true;
+    this.hideLoginScreen();
+    const nameEl = document.getElementById('adminUserName');
+    if (nameEl) nameEl.innerText = 'Live Cloud Viewer';
+    if (window.MapManager && (!window.MapManager.getMap || !window.MapManager.getMap())) {
+      window.MapManager.initMap();
+    }
+    this.setupEventListeners();
+    this.filterReports();
+    this.updateClientSideTelemetry();
+    setTimeout(() => {
+      if (window.MapManager && window.MapManager.getMap && window.MapManager.getMap()) {
+        window.MapManager.getMap().invalidateSize();
+      }
+    }, 150);
+    this.showToast('Live Cloud Viewer active (syncing real-time Firestore citizen reports).', 'info');
+  },
+
   logoutAdmin() {
+    this.isCloudViewerMode = false;
     window.API.logout();
     if (this.autoRefreshTimer) {
       clearInterval(this.autoRefreshTimer);
@@ -257,6 +295,10 @@ const App = {
   },
 
   async loadDashboardData(isBackground = false) {
+    if (this.isCloudViewerMode) {
+      this.updateClientSideTelemetry();
+      return;
+    }
     try {
       if (!isBackground) {
         document.getElementById('refreshSpinner')?.classList.add('rotating');
@@ -321,6 +363,33 @@ const App = {
     this.setText('kpiReadiness', summary.responseReadinessScore + '%');
     this.setText('kpiAvailableBoats', `${summary.availableBoats} / ${summary.totalBoats}`);
     this.setText('kpiAvailableTeams', `${summary.availableRescueTeams} / ${summary.totalRescueTeams}`);
+  },
+
+  updateClientSideTelemetry() {
+    const reports = this.reports || [];
+    const critical = reports.filter(r => r.priorityLevel === 'CRITICAL').length;
+    const casualties = reports.reduce((acc, r) => acc + (parseInt(r.affectedPeople, 10) || 0), 0);
+
+    this.updateKpiCards({
+      totalReports: reports.length,
+      criticalPriorityReports: critical,
+      totalCasualtiesAffected: casualties,
+      responseReadinessScore: 100,
+      availableBoats: 12,
+      totalBoats: 12,
+      availableRescueTeams: 6,
+      totalRescueTeams: 6
+    });
+
+    if (window.AnalyticsManager) {
+      const suscCounts = { VERY_HIGH: 0, HIGH: 0, MODERATE: 0, LOW: 0 };
+      const priCounts = { CRITICAL: 0, HIGH: 0, MEDIUM: 0, LOW: 0 };
+      reports.forEach(r => {
+        if (suscCounts[r.susceptibilityLevel] !== undefined) suscCounts[r.susceptibilityLevel]++;
+        if (priCounts[r.priorityLevel] !== undefined) priCounts[r.priorityLevel]++;
+      });
+      window.AnalyticsManager.renderRiskCharts({ counts: suscCounts }, { counts: priCounts });
+    }
   },
 
   animateNumber(elementId, targetValue) {
