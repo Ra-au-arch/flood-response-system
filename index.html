@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flood Disaster Response - Emergency Command & Control Center</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
+
+  <!-- Leaflet GIS CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="css/style.css?v=3.0">
+</head>
+<body>
+
+  <!-- ==============================================================================
+       Admin Commander Authentication Portal
+       ============================================================================== -->
+  <div class="login-overlay" id="adminLoginOverlay" style="display: none;">
+    <div class="login-card">
+      <div class="login-header">
+        <div class="login-emblem">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path></svg>
+        </div>
+        <div class="login-title">DISASTER RESPONSE COMMAND PORTAL</div>
+        <div class="login-subtitle">Tamil Nadu State Emergency Operations Centre (SEOC)</div>
+      </div>
+
+      <div class="login-error-box" id="adminLoginError"></div>
+
+      <form class="login-form" onsubmit="window.App.handleAdminLoginSubmit(event)">
+        <div class="login-input-group">
+          <label class="login-label">Commander Email / ID</label>
+          <input type="email" id="adminLoginEmail" class="login-input" placeholder="commander@floodguard.org" required value="raghul.admin@example.com">
+        </div>
+
+        <div class="login-input-group">
+          <label class="login-label">Access Passcode</label>
+          <input type="password" id="adminLoginPassword" class="login-input" placeholder="Enter commander passcode" required value="admin123">
+        </div>
+
+        <div class="login-shortcut-box">
+          <span>Demo Access: <strong>admin123</strong></span>
+          <button type="button" class="login-shortcut-btn" onclick="window.App.quickFillAdminCredentials()">
+            Auto-Fill
+          </button>
+        </div>
+
+        <button type="submit" class="login-btn-submit" id="btnAdminLoginSubmit">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+          Authenticate &amp; Enter Command Room
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Top Emergency Command Header -->
+  <header class="app-header">
+    <div class="header-brand">
+      <div class="brand-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path></svg>
+      </div>
+      <div>
+        <div class="brand-title">DISASTER RESPONSE COMMAND & CONTROL CENTER</div>
+        <div class="brand-subtitle">AI Multi-Criteria Decision Support & Emergency Resource Dispatch</div>
+      </div>
+    </div>
+
+    <div class="header-controls">
+      <div class="live-indicator">
+        <div class="pulse-dot"></div>
+        <span>LIVE TELEMETRY</span>
+      </div>
+
+      <div class="clock-display" id="liveClock">00:00:00</div>
+
+      <select id="autoRefreshInterval" class="select-filter" style="padding: 6px 10px; font-size: 12px;">
+        <option value="5">Auto: 5s</option>
+        <option value="10" selected>Auto: 10s</option>
+        <option value="30">Auto: 30s</option>
+        <option value="0">Manual</option>
+      </select>
+
+      <button class="theme-toggle-btn" id="themeToggleBtn" onclick="window.App.toggleTheme()">
+        <span id="themeText">Theme</span>
+      </button>
+
+      <button class="btn btn-outline" id="btnManualRefresh" style="padding: 6px 12px;">
+        <span id="refreshSpinner"></span> Refresh
+      </button>
+
+      <button class="btn btn-outline" onclick="window.App.openSmsGatewayModal()" style="padding: 6px 12px; border-color: #ff9800; color: #ff9800; font-weight: 600;">
+        SMS Gateway
+      </button>
+
+      <button class="btn btn-primary" onclick="window.App.openRestockModal()" style="padding: 6px 12px;">
+        Fleet & Teams
+      </button>
+
+      <a href="/swagger-ui.html" target="_blank" class="btn btn-outline" style="text-decoration: none; padding: 6px 12px;">
+        API Docs
+      </a>
+
+      <!-- Commander Profile & Logout -->
+      <div id="adminUserBadge" style="display: flex; align-items: center; gap: 8px; padding-left: 8px; border-left: 1px solid var(--border-subtle);">
+        <div style="text-align: right; line-height: 1.2;">
+          <div style="font-size: 11px; font-weight: 800; color: var(--text-pure);" id="adminUserName">Commander Raghul</div>
+          <div style="font-size: 9px; color: #10b981; font-weight: 700; letter-spacing: 0.5px;">ACTIVE COMMAND</div>
+        </div>
+        <button class="btn btn-outline" onclick="window.App.logoutAdmin()" style="padding: 4px 8px; font-size: 11px; color: var(--priority-critical); border-color: var(--priority-critical);" title="Terminate Admin Session">
+          Logout
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Dashboard Container -->
+  <main class="dashboard-container">
+
+    <!-- KPI Summary Row -->
+    <section class="kpi-grid">
+      <div class="kpi-card primary">
+        <div class="kpi-info">
+          <h4>Active Incidents</h4>
+          <div class="kpi-value" id="kpiTotalReports">0</div>
+          <div class="kpi-subtext">Total distress signals received</div>
+        </div>
+        <div class="kpi-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+        </div>
+      </div>
+
+      <div class="kpi-card critical">
+        <div class="kpi-info">
+          <h4>Critical Alerts</h4>
+          <div class="kpi-value" id="kpiCriticalReports" style="color: #ff6b7e;">0</div>
+          <div class="kpi-subtext">Hazardous submersion level</div>
+        </div>
+        <div class="kpi-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+        </div>
+      </div>
+
+      <div class="kpi-card warning">
+        <div class="kpi-info">
+          <h4>Casualties Stranded</h4>
+          <div class="kpi-value" id="kpiCasualties" style="color: var(--priority-high);">0</div>
+          <div class="kpi-subtext">Estimated individuals at risk</div>
+        </div>
+        <div class="kpi-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+        </div>
+      </div>
+
+      <div class="kpi-card success">
+        <div class="kpi-info">
+          <h4>Available Boats</h4>
+          <div class="kpi-value" id="kpiAvailableBoats" style="color: var(--priority-low);">0 / 0</div>
+          <div class="kpi-subtext">Motorized inflatable fleet</div>
+        </div>
+        <div class="kpi-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"></circle><path d="M12 3v18"></path><path d="M3 12h18"></path></svg>
+        </div>
+      </div>
+
+      <div class="kpi-card success">
+        <div class="kpi-info">
+          <h4>NDRF Strike Units</h4>
+          <div class="kpi-value" id="kpiAvailableTeams" style="color: #60a5fa;">0 / 0</div>
+          <div class="kpi-subtext">Ready for immediate dispatch</div>
+        </div>
+        <div class="kpi-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+        </div>
+      </div>
+
+      <div class="kpi-card primary">
+        <div class="kpi-info">
+          <h4>Fleet Readiness</h4>
+          <div class="kpi-value" id="kpiReadiness">100%</div>
+          <div class="kpi-subtext">Response readiness index</div>
+        </div>
+        <div class="kpi-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Top Command Navigation View Switcher (Button Format) -->
+    <nav class="command-view-nav" id="commandViewNav">
+      <button class="view-nav-btn active" data-view="all" onclick="window.App.switchView('all')">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+        All Views
+      </button>
+      <button class="view-nav-btn" data-view="operations" onclick="window.App.switchView('operations')">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon><line x1="8" y1="2" x2="8" y2="18"></line><line x1="16" y1="6" x2="16" y2="22"></line></svg>
+        Live GIS Map & Incidents
+      </button>
+      <button class="view-nav-btn" data-view="analytics" onclick="window.App.switchView('analytics')">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path><path d="M22 12A10 10 0 0 0 12 2v10z"></path></svg>
+        ML Susceptibility & Priority Triage
+      </button>
+      <button class="view-nav-btn" data-view="teams" onclick="window.App.switchView('teams')">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+        Rescue Strike Teams
+      </button>
+      <button class="view-nav-btn" data-view="inventory" onclick="window.App.switchView('inventory')">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+        Fleet & Resource Inventory
+      </button>
+    </nav>
+
+    <!-- VIEW 1: Live Operations (Map + Incident Feed) -->
+    <section class="main-split-view dashboard-view" id="sectionOperations">
+      
+      <!-- Interactive GIS Map Panel -->
+      <div class="panel-container">
+        <div class="panel-header">
+          <div class="panel-title">
+            Real-Time GIS Spatial Flood Map (OpenStreetMap & KDTree)
+          </div>
+          <div class="map-controls-overlay">
+            <span class="badge badge-critical"><span class="status-dot dot-critical"></span>Critical</span>
+            <span class="badge badge-high"><span class="status-dot dot-high"></span>High</span>
+            <span class="badge badge-medium"><span class="status-dot dot-medium"></span>Medium</span>
+            <span class="badge badge-low"><span class="status-dot dot-low"></span>Low</span>
+          </div>
+        </div>
+        <div id="incidentMap"></div>
+      </div>
+
+      <!-- Live Filterable Incidents Table Panel -->
+      <div class="panel-container">
+        <div class="panel-header">
+          <div class="panel-title">
+            Active Distress Incident Feed & Triage Queue
+          </div>
+        </div>
+
+        <div class="table-controls">
+          <input type="text" id="searchReports" class="search-input" placeholder="Search Citizen, Water depth, Location...">
+          
+          <select id="filterPriority" class="select-filter">
+            <option value="ALL">Priority: All</option>
+            <option value="CRITICAL">Critical Only</option>
+            <option value="HIGH">High Only</option>
+            <option value="MEDIUM">Medium Only</option>
+            <option value="LOW">Low Only</option>
+          </select>
+
+          <select id="filterStatus" class="select-filter">
+            <option value="ALL">Status: All</option>
+            <option value="PENDING">Pending (Triage)</option>
+            <option value="ASSIGNED">Assigned Units</option>
+            <option value="IN_PROGRESS">In Progress</option>
+            <option value="COMPLETED">Completed</option>
+          </select>
+
+          <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-secondary); cursor: pointer; margin-left: auto;">
+            <input type="checkbox" id="chkHideCompleted" style="cursor: pointer;"> Hide Completed
+          </label>
+        </div>
+
+        <div class="table-responsive">
+          <table class="incident-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Citizen Reporter</th>
+                <th>AI Triage & Score</th>
+                <th>Water Depth / Casualties</th>
+                <th>GPS Coordinates</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="reportsTableBody">
+              <tr>
+                <td colspan="7" style="text-align: center; padding: 30px; color: var(--text-muted);">
+                  Connecting to command server...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: AI Risk & Susceptibility Analytics -->
+    <section class="main-split-view dashboard-view" id="sectionAnalytics" style="min-height: 280px;">
+      <div class="panel-container">
+        <div class="panel-header">
+          <div class="panel-title">
+            Machine Learning Flood Susceptibility Breakdown
+          </div>
+        </div>
+        <div style="padding: 16px; height: 220px; display: flex; align-items: center; justify-content: center;">
+          <canvas id="chartSusceptibility"></canvas>
+        </div>
+      </div>
+
+      <div class="panel-container">
+        <div class="panel-header">
+          <div class="panel-title">
+            Multi-Criteria Priority Triage Distribution
+          </div>
+        </div>
+        <div style="padding: 16px; height: 220px; display: flex; align-items: center; justify-content: center;">
+          <canvas id="chartPriority"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: Emergency Vehicle & Resource Inventory -->
+    <section class="dashboard-view" id="sectionInventory">
+      <div class="panel-container">
+        <div class="panel-header">
+          <div class="panel-title">
+            Emergency Vehicle & Resource Inventory
+          </div>
+          <button class="btn btn-outline" style="padding: 4px 10px; font-size: 11px;" onclick="window.App.openRestockModal()">
+            + Restock Equipment
+          </button>
+        </div>
+        <div style="padding: 16px; overflow-y: auto;" id="inventoryList">
+          <p style="color: var(--text-muted); font-size: 12px;">Loading fleet stock...</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: Rescue Strike Teams Roster -->
+    <section class="dashboard-view" id="sectionTeams">
+      <div class="panel-container">
+        <div class="panel-header">
+          <div class="panel-title">
+            NDRF & Swiftwater Strike Teams Roster
+          </div>
+          <div style="display: flex; gap: 6px;">
+            <button class="btn btn-primary" style="padding: 4px 10px; font-size: 11px;" onclick="window.App.openCreateTeamModal()">
+              + Create Team
+            </button>
+            <button class="btn btn-outline" style="padding: 4px 10px; font-size: 11px;" onclick="window.App.resetAllTeamsToAvailable()">
+              Reset Ready
+            </button>
+          </div>
+        </div>
+        <div style="padding: 16px; overflow-y: auto; max-height: 480px;" id="teamsList">
+          <p style="color: var(--text-muted); font-size: 12px;">Loading rescue teams...</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Emergency Dispatch & Incident Dossier Modal (Fully Responsive) -->
+  <div class="modal-backdrop" id="dispatchModal">
+    <div class="modal-window">
+      <div class="modal-header">
+        <h3>Emergency Asset Allocation & Unit Dispatch <span id="modalIncidentId" style="color: var(--primary); font-family: 'JetBrains Mono', monospace;">#0</span></h3>
+        <button class="modal-close" onclick="window.App.closeDispatchModal()">&times;</button>
+      </div>
+
+      <form id="dispatchForm" style="display: flex; flex-direction: column; flex: 1; overflow: hidden;">
+        <div class="modal-body">
+          
+          <!-- Dossier Grid -->
+          <div class="dossier-grid">
+            
+            <!-- Citizen & Location Dossier -->
+            <div class="dossier-card">
+              <h5>Citizen Distress Report Dossier</h5>
+              <div style="font-size: 14px; font-weight: 800; color: var(--text-pure); margin-bottom: 2px;" id="modalCitizenName">Citizen</div>
+              <div style="font-size: 11px; color: var(--text-secondary); margin-bottom: 8px;" id="modalCitizenContact">Phone • Email</div>
+              
+              <div style="font-size: 12px; margin-bottom: 4px; color: var(--text-main);">
+                <strong>Location:</strong> <span id="modalCoordinates" style="font-family: 'JetBrains Mono', monospace; font-weight: 600; color: var(--primary);">0, 0</span>
+              </div>
+              <div style="font-size: 12px; margin-bottom: 4px; color: var(--text-main);">
+                <strong>Water Level:</strong> <span id="modalWaterLevel" style="color: #d97706; font-weight: 700;">Waist Level</span>
+              </div>
+              <div style="font-size: 12px; margin-bottom: 8px; color: var(--text-main);">
+                <strong>Casualties Trapped:</strong> <span id="modalCasualties" style="color: #e11d48; font-weight: 800;">15 Stranded</span>
+              </div>
+              
+              <div class="citizen-notes-box">
+                <span class="notes-label">Citizen Remarks:</span>
+                <div class="notes-content" id="modalDescription">Report Description</div>
+              </div>
+            </div>
+
+            <!-- Photographic Evidence -->
+            <div class="dossier-card photo-evidence-card">
+              <h5>Photographic Field Evidence</h5>
+              <img id="modalIncidentPhoto" src="" alt="Incident Photo Evidence" style="max-width: 100%; max-height: 140px; border-radius: 6px; object-fit: cover; display: none;">
+              <div id="modalNoPhotoBox" class="no-photo-placeholder">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                <span id="modalNoPhotoText">No photographic evidence attached</span>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- AI Decision Support Summary (High Contrast Remastered) -->
+          <div class="ai-recommendation-box">
+            <div class="ai-box-header">
+              <div class="ai-box-title">
+                <span class="ai-pulse-dot"></span>
+                AI DECISION SUPPORT & MULTI-CRITERIA TRIAGE
+              </div>
+              <span class="badge badge-critical" id="modalAiSusceptibility" style="font-size: 10px;">VERY HIGH</span>
+            </div>
+            <p class="ai-box-content" id="modalPriorityExplanation">
+              Evaluating multi-criteria priority based on AI terrain susceptibility, water depth, and casualties.
+            </p>
+          </div>
+
+          <!-- Vehicle & Emergency Asset Dispatch Form -->
+          <div class="dossier-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+              <h5 style="margin: 0;">Assign Emergency Vehicles & Equipment</h5>
+              <div style="display: flex; gap: 6px;">
+                <button type="button" class="btn btn-primary" style="padding: 3px 8px; font-size: 11px; font-weight: 700;" onclick="window.App.applyAiAssetRecommendation()">
+                  Auto-Fill AI Recommendation
+                </button>
+                <button type="button" class="btn btn-outline" style="padding: 3px 8px; font-size: 11px;" onclick="window.App.resetAssetInputs()">
+                  Reset (0)
+                </button>
+              </div>
+            </div>
+
+            <!-- AI Impact Recommendation Banner -->
+            <div id="aiAssetRecommendationBox" style="margin-bottom: 12px; padding: 10px 14px; background: rgba(37, 99, 235, 0.08); border: 1px solid var(--border-focus); border-radius: var(--radius-sm); font-size: 11px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                <span style="font-weight: 800; color: var(--primary); display: flex; align-items: center; gap: 6px;">
+                  <span class="status-dot dot-ready"></span>
+                  AI Impact-Based Asset Allocation Recommendation
+                </span>
+                <span class="badge badge-assigned" id="aiRecommendationStatusBadge" style="font-size: 9px;">AI AUTO-CALCULATED</span>
+              </div>
+              <div id="aiRecommendationSummaryText" style="color: var(--text-pure); line-height: 1.5; font-size: 11px;">
+                Analyzing stranded casualties and water depth...
+              </div>
+            </div>
+            
+            <div class="vehicle-selector-grid">
+              <div class="vehicle-item">
+                <label>Inflatable Boats <span id="stockBoats" style="font-size: 10px; color: var(--text-muted);">(Avail: 0)</span></label>
+                <input type="number" id="qtyBoats" min="0" max="50" value="0">
+              </div>
+
+              <div class="vehicle-item">
+                <label>Ambulances <span id="stockAmbulance" style="font-size: 10px; color: var(--text-muted);">(Avail: 0)</span></label>
+                <input type="number" id="qtyAmbulance" min="0" max="50" value="0">
+              </div>
+
+              <div class="vehicle-item">
+                <label>Medical Teams <span id="stockMedical" style="font-size: 10px; color: var(--text-muted);">(Avail: 0)</span></label>
+                <input type="number" id="qtyMedical" min="0" max="50" value="0">
+              </div>
+
+              <div class="vehicle-item">
+                <label>Food & Water Kits <span id="stockFood" style="font-size: 10px; color: var(--text-muted);">(Avail: 0)</span></label>
+                <input type="number" id="qtyFood" min="0" max="1000" value="0" step="5">
+              </div>
+
+              <div class="vehicle-item">
+                <label>Life Jackets <span id="stockJackets" style="font-size: 10px; color: var(--text-muted);">(Avail: 0)</span></label>
+                <input type="number" id="qtyJackets" min="0" max="500" value="0" step="1">
+              </div>
+
+              <div class="vehicle-item">
+                <label>Water Pumps <span id="stockPumps" style="font-size: 10px; color: var(--text-muted);">(Avail: 0)</span></label>
+                <input type="number" id="qtyPumps" min="0" max="50" value="0">
+              </div>
+            </div>
+          </div>
+
+          <!-- Strike Unit Assignment & Status Transition -->
+          <div class="dossier-grid">
+            <div class="dossier-card">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px;">
+                <h5 style="margin: 0;">Select Rescue Strike Unit</h5>
+                <span id="suggestedTeamBadge" style="font-size: 10px; font-weight: 700; color: var(--primary);"></span>
+              </div>
+              <select id="dispatchTeamSelect" class="select-filter" style="width: 100%; margin-top: 4px; padding: 7px 10px; font-size: 12px;">
+                <option value="">-- Select Rescue Strike Team --</option>
+              </select>
+            </div>
+
+            <div class="dossier-card">
+              <h5>Target Incident Lifecycle Status</h5>
+              <select id="dispatchTargetStatus" class="select-filter" style="width: 100%; margin-top: 4px; padding: 7px 10px; font-size: 12px;">
+                <option value="ASSIGNED">Step 2: Units Assigned (ASSIGNED)</option>
+                <option value="IN_PROGRESS">Step 3: Rescue Operation In Progress (IN_PROGRESS)</option>
+                <option value="COMPLETED">Step 4: Mission Completed (COMPLETED)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Commander Dispatch Notes -->
+          <div class="dossier-card">
+            <h5>Commander Dispatch Orders (Synced with Citizen App)</h5>
+            <textarea id="dispatchNotes" class="search-input" style="width: 100%; height: 48px; resize: none; font-size: 12px;" placeholder="e.g. Dispatched Alpha NDRF Unit with 2 motorized rafts. Evacuation in progress."></textarea>
+          </div>
+
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="window.App.closeDispatchModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btnSubmitDispatch">Confirm Emergency Dispatch</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Restock Equipment & Fleet Modal -->
+  <div class="modal-backdrop" id="restockModal">
+    <div class="modal-window" style="max-width: 520px;">
+      <div class="modal-header">
+        <h3>Restock Emergency Fleet & Inventory</h3>
+        <button class="modal-close" onclick="window.App.closeRestockModal()">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <p style="font-size: 12px; color: var(--text-secondary);">Add replenished resources directly into active emergency stock:</p>
+
+        <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 6px;">
+          <div class="vehicle-item">
+            <label>Inflatable Boats</label>
+            <div style="display: flex; gap: 6px;">
+              <button class="btn btn-outline" style="padding: 4px 8px; font-size: 11px;" onclick="window.App.restock('BOAT', 5)">+5</button>
+              <button class="btn btn-outline" style="padding: 4px 8px; font-size: 11px;" onclick="window.App.restock('BOAT', 10)">+10</button>
+            </div>
+          </div>
+
+          <div class="vehicle-item">
+            <label>Ambulances</label>
+            <div style="display: flex; gap: 6px;">
+              <button class="btn btn-outline" style="padding: 4px 8px; font-size: 11px;" onclick="window.App.restock('AMBULANCE', 5)">+5</button>
+            </div>
+          </div>
+
+          <div class="vehicle-item">
+            <label>Medical Teams</label>
+            <div style="display: flex; gap: 6px;">
+              <button class="btn btn-outline" style="padding: 4px 8px; font-size: 11px;" onclick="window.App.restock('MEDICAL_TEAM', 4)">+4</button>
+            </div>
+          </div>
+
+          <div class="vehicle-item">
+            <label>Food & Water Supply Kits</label>
+            <div style="display: flex; gap: 6px;">
+              <button class="btn btn-outline" style="padding: 4px 8px; font-size: 11px;" onclick="window.App.restock('FOOD_KIT', 100)">+100</button>
+              <button class="btn btn-outline" style="padding: 4px 8px; font-size: 11px;" onclick="window.App.restock('FOOD_KIT', 250)">+250</button>
+            </div>
+          </div>
+
+          <div class="vehicle-item">
+            <label>Life Jackets</label>
+            <div style="display: flex; gap: 6px;">
+              <button class="btn btn-outline" style="padding: 4px 8px; font-size: 11px;" onclick="window.App.restock('LIFE_JACKET', 50)">+50</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" onclick="window.App.closeRestockModal()">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create New Rescue Team Modal -->
+  <div class="modal-backdrop" id="createTeamModal">
+    <div class="modal-window" style="max-width: 520px;">
+      <div class="modal-header">
+        <h3>Enlist New Rescue Strike Unit</h3>
+        <button class="modal-close" onclick="window.App.closeCreateTeamModal()">&times;</button>
+      </div>
+
+      <form id="createTeamForm" onsubmit="window.App.handleCreateTeamSubmit(event)">
+        <div class="modal-body">
+          <div>
+            <label style="font-size: 11px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase;">Unit / Team Name</label>
+            <input type="text" id="newTeamName" class="search-input" style="width: 100%; margin-top: 4px;" placeholder="e.g. Foxtrot Coastal Defense Taskforce" required>
+          </div>
+
+          <div>
+            <label style="font-size: 11px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase;">Unit Specialization</label>
+            <select id="newTeamSpecialty" class="select-filter" style="width: 100%; margin-top: 4px;">
+              <option value="NDRF Flood Strike Specialist">NDRF Flood Strike Unit</option>
+              <option value="Swiftwater Rescue Specialist">Swiftwater Rescue Team</option>
+              <option value="Emergency Trauma Medic">Medical Evacuation Corps</option>
+              <option value="Amphibious Taskforce Operator">Amphibious Vehicle Unit</option>
+              <option value="Drone Pilot & Aerial Recon">Aerial Drone Recon Squad</option>
+            </select>
+          </div>
+
+          <div>
+            <label style="font-size: 11px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase;">Personnel Members (Comma Separated)</label>
+            <textarea id="newTeamMembers" class="search-input" style="width: 100%; height: 60px; margin-top: 4px; resize: none;" placeholder="e.g. Capt. Vikram Singh, Diver Ramesh, Medic Ananya, Pilot Karthik" required></textarea>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="window.App.closeCreateTeamModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btnSubmitCreateTeam">Enlist & Deploy Team</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Team Member Modal -->
+  <div class="modal-backdrop" id="addMemberModal">
+    <div class="modal-window" style="max-width: 480px;">
+      <div class="modal-header">
+        <h3>Add Personnel to <span id="addMemberTeamTitle" style="color: var(--primary);">Team</span></h3>
+        <button class="modal-close" onclick="window.App.closeAddMemberModal()">&times;</button>
+      </div>
+
+      <form id="addMemberForm" onsubmit="window.App.handleAddMemberSubmit(event)">
+        <input type="hidden" id="addMemberTeamId">
+        <div class="modal-body">
+          <div>
+            <label style="font-size: 11px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase;">Personnel Full Name</label>
+            <input type="text" id="newMemberName" class="search-input" style="width: 100%; margin-top: 4px;" placeholder="e.g. Sgt. Ajay Kumar" required>
+          </div>
+
+          <div>
+            <label style="font-size: 11px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase;">Operational Role</label>
+            <input type="text" id="newMemberRole" class="search-input" style="width: 100%; margin-top: 4px;" placeholder="e.g. Swiftwater Diver, Trauma Medic, Motorboat Pilot" required>
+          </div>
+
+          <div>
+            <label style="font-size: 11px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase;">Duty Status</label>
+            <select id="newMemberStatus" class="select-filter" style="width: 100%; margin-top: 4px;">
+              <option value="PRESENT">Present & Ready</option>
+              <option value="ON_DUTY">On Active Duty</option>
+              <option value="STANDBY">Standby</option>
+              <option value="ABSENT">Absent / Off-Duty</option>
+            </select>
+          </div>
+
+          <div>
+            <label style="font-size: 11px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase;">Emergency Contact Number</label>
+            <input type="text" id="newMemberPhone" class="search-input" style="width: 100%; margin-top: 4px;" placeholder="+91-9876543210">
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="window.App.closeAddMemberModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btnSubmitAddMember">Add Personnel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+
+  <!-- Emergency Offline SMS Gateway Modal -->
+  <div class="modal-backdrop" id="modalSmsGateway">
+    <div class="modal-window" style="max-width: 680px;">
+      <div class="modal-header" style="background: linear-gradient(135deg, rgba(230,81,0,0.12) 0%, rgba(37,99,235,0.08) 100%);">
+        <div>
+          <h3 style="color: #e65100;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+            Emergency Offline SMS Gateway
+          </h3>
+          <p class="modal-subtitle" style="margin-top: 3px; font-size: 11px;">
+            Low-Bandwidth GSM 900MHz Cellular Signaling Channel (SS7 Protocol Ingest)
+          </p>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span style="background: #166534; color: #bbf7d0; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 800; display: inline-flex; align-items: center; gap: 5px;">
+            <span style="width: 7px; height: 7px; border-radius: 50%; background: #4ade80; display: inline-block;"></span>
+            GATEWAY: 8825877036 ACTIVE
+          </span>
+          <button class="modal-close" onclick="window.App.closeSmsGatewayModal()">&times;</button>
+        </div>
+      </div>
+
+      <div class="modal-body" style="padding: 18px 20px; gap: 14px;">
+        <!-- Technical Telemetry Spec Strip -->
+        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;">
+          <div style="background: var(--bg-surface-alt); border: 1px solid var(--border-subtle); border-radius: 6px; padding: 8px; text-align: center;">
+            <div style="font-size: 9px; font-weight: 800; color: var(--text-secondary); text-transform: uppercase;">SIGNAL LINK</div>
+            <div style="font-size: 12px; font-weight: 700; color: #10b981; margin-top: 2px;">GSM 900MHz</div>
+          </div>
+          <div style="background: var(--bg-surface-alt); border: 1px solid var(--border-subtle); border-radius: 6px; padding: 8px; text-align: center;">
+            <div style="font-size: 9px; font-weight: 800; color: var(--text-secondary); text-transform: uppercase;">GEODETIC GNSS</div>
+            <div style="font-size: 12px; font-weight: 700; color: var(--primary); margin-top: 2px;">WGS-84 Precision</div>
+          </div>
+          <div style="background: var(--bg-surface-alt); border: 1px solid var(--border-subtle); border-radius: 6px; padding: 8px; text-align: center;">
+            <div style="font-size: 9px; font-weight: 800; color: var(--text-secondary); text-transform: uppercase;">PACKET SIZE</div>
+            <div style="font-size: 12px; font-weight: 700; color: var(--text-pure); margin-top: 2px;">&le; 160 Bytes</div>
+          </div>
+          <div style="background: var(--bg-surface-alt); border: 1px solid var(--border-subtle); border-radius: 6px; padding: 8px; text-align: center;">
+            <div style="font-size: 9px; font-weight: 800; color: var(--text-secondary); text-transform: uppercase;">PROCESSING</div>
+            <div style="font-size: 12px; font-weight: 700; color: #f59e0b; margin-top: 2px;">KD-Tree + RF</div>
+          </div>
+        </div>
+
+        <!-- Terminal Input with Actions -->
+        <div>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+            <label style="font-weight: 700; font-size: 12px; color: var(--text-pure);">
+              Inbound Cellular SMS Message String
+            </label>
+            <div style="display: flex; gap: 6px;">
+              <button type="button" class="btn btn-outline" style="padding: 3px 8px; font-size: 11px;" onclick="window.App.clearSmsInput()">
+                Clear
+              </button>
+              <button type="button" class="btn btn-outline" style="padding: 3px 10px; font-size: 11px; color: #e65100; border-color: #e65100; font-weight: 700;" onclick="window.App.pasteSmsFromClipboard()">
+                Paste from Clipboard
+              </button>
+            </div>
+          </div>
+
+          <textarea id="smsRawInput" rows="3" 
+            style="width: 100%; font-family: 'JetBrains Mono', monospace; font-size: 12px; padding: 12px; border-radius: 8px; background: #0b1120; color: #38bdf8; border: 1.5px solid #1e293b; outline: none; box-shadow: inset 0 2px 6px rgba(0,0,0,0.5);"
+            placeholder="FLDRPT#<LAT,LON>#<LEVEL>#<CASUALTIES>#<PHONE>#<NOTES>"
+            oninput="window.App.onSmsInputChanged()"></textarea>
+        </div>
+
+        <!-- Live Signal Decoder Breakdown Card -->
+        <div style="background: var(--bg-surface-alt); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 12px 14px;">
+          <div style="font-size: 11px; font-weight: 800; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 10px; display: flex; justify-content: space-between;">
+            <span>Real-Time Decoded Signal Telemetry</span>
+            <span id="smsProtocolStatusBadge" style="color: var(--text-secondary); font-weight: 700;">Awaiting Telemetry Packet</span>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;">
+            <div class="sms-field-box">
+              <div class="sms-field-label">Target GPS Coordinates</div>
+              <div class="sms-field-value" id="smsDecodedCoords" style="color: var(--primary);">--</div>
+            </div>
+            <div class="sms-field-box">
+              <div class="sms-field-label">Observed Water Depth</div>
+              <div class="sms-field-value" id="smsDecodedDepth">--</div>
+            </div>
+            <div class="sms-field-box">
+              <div class="sms-field-label">Casualties Stranded</div>
+              <div class="sms-field-value" id="smsDecodedCasualties" style="color: var(--priority-critical);">--</div>
+            </div>
+            <div class="sms-field-box">
+              <div class="sms-field-label">Citizen Caller ID</div>
+              <div class="sms-field-value" id="smsDecodedPhone">--</div>
+            </div>
+          </div>
+          <div class="sms-field-box" style="margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border-subtle);">
+            <div class="sms-field-label">Emergency Distress Notes</div>
+            <div class="sms-field-value" id="smsDecodedNotes" style="font-style: italic; color: var(--text-main);">--</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer" style="display: flex; justify-content: space-between; align-items: center;">
+        <span style="font-size: 11px; color: var(--text-secondary);">
+          Decodes protocol &bull; Triggers KD-Tree Spatial Lookup &bull; Computes Dynamic Priority
+        </span>
+        <div style="display: flex; gap: 8px;">
+          <button type="button" class="btn btn-outline" onclick="window.App.closeSmsGatewayModal()">Cancel</button>
+          <button type="button" class="btn btn-primary" id="btnIngestSms" onclick="window.App.submitSmsIngest()" style="background: #e65100; border-color: #e65100; font-weight: 800; padding: 8px 16px;">
+            Decode &amp; Ingest Distress Signal
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Leaflet GIS JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+  <!-- Application Scripts -->
+  <script src="js/api.js?v=3.0"></script>
+  <script src="js/map.js?v=3.0"></script>
+  <script src="js/analytics.js?v=3.0"></script>
+  <script src="js/app.js?v=3.0"></script>
+
+  <!-- Firebase Real-Time Cloud Firestore Sync -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getFirestore, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCvzcxbOsdunBqPHtBza6Gh6IZUu4g05do",
+      authDomain: "floodresponseai.firebaseapp.com",
+      projectId: "floodresponseai",
+      storageBucket: "floodresponseai.firebasestorage.app",
+      messagingSenderId: "423674967427",
+      appId: "1:423674967427:web:3bbf0882c060a82a43b2b6"
+    };
+
+    try {
+      const app = initializeApp(firebaseConfig);
+      const db = getFirestore(app);
+      console.log("[Firebase] Cloud Firestore Real-time Sync Active on Command Center");
+
+      onSnapshot(collection(db, "incidents"), (snapshot) => {
+        snapshot.docChanges().forEach((change) => {
+          if (change.type === "added" || change.type === "modified") {
+            const data = change.doc.data();
+            console.log("[Firebase] Real-time Incident from Android Phone:", data);
+            if (window.App && typeof window.App.onFirebaseIncidentReceived === "function") {
+              window.App.onFirebaseIncidentReceived(data);
+            }
+          }
+        });
+      });
+    } catch (e) {
+      console.warn("Firebase initialization notice:", e);
+    }
+  </script>
+</body>
+</html>
