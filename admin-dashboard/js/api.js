@@ -2,12 +2,61 @@
  * Flood Response System - Admin Dashboard REST API Client
  */
 
-const API_BASE_URL = window.location.origin.includes(':8080')
-  ? `${window.location.origin}/api/v1`
-  : 'http://localhost:8080/api/v1';
+function resolveInitialApiBaseUrl() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const apiParam = params.get('api');
+    if (apiParam && apiParam.trim()) {
+      const normalized = normalizeApiUrl(apiParam.trim());
+      localStorage.setItem('flood_api_base_url', normalized);
+      return normalized;
+    }
+    const saved = localStorage.getItem('flood_api_base_url');
+    if (saved && saved.trim()) {
+      return normalizeApiUrl(saved.trim());
+    }
+  } catch (e) {}
+
+  return window.location.origin.includes(':8080')
+    ? `${window.location.origin}/api/v1`
+    : 'http://localhost:8080/api/v1';
+}
+
+function normalizeApiUrl(rawUrl) {
+  let clean = rawUrl.trim().replace(/\/+$/, '');
+  if (!clean.startsWith('http://') && !clean.startsWith('https://')) {
+    clean = 'https://' + clean;
+  }
+  if (!clean.endsWith('/api/v1')) {
+    clean = clean + '/api/v1';
+  }
+  return clean;
+}
 
 const API = {
+  baseUrl: resolveInitialApiBaseUrl(),
   authToken: localStorage.getItem('flood_admin_token') || '',
+
+  getBaseUrl() {
+    return this.baseUrl;
+  },
+
+  getServerOrigin() {
+    return this.baseUrl.replace(/\/api\/v1\/?$/, '');
+  },
+
+  setBaseUrl(rawUrl) {
+    if (!rawUrl || !rawUrl.trim()) {
+      localStorage.removeItem('flood_api_base_url');
+      this.baseUrl = window.location.origin.includes(':8080')
+        ? `${window.location.origin}/api/v1`
+        : 'http://localhost:8080/api/v1';
+      return this.baseUrl;
+    }
+    this.baseUrl = normalizeApiUrl(rawUrl);
+    localStorage.setItem('flood_api_base_url', this.baseUrl);
+    return this.baseUrl;
+  },
 
   setAuthToken(token) {
     this.authToken = token;
@@ -15,7 +64,7 @@ const API = {
   },
 
   login(email, password) {
-    return fetch(`${API_BASE_URL}/auth/login`, {
+    return fetch(`${this.baseUrl}/auth/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, password })
@@ -82,7 +131,7 @@ const API = {
   async request(endpoint, options = {}) {
     await this.ensureAuthenticated();
 
-    const url = `${API_BASE_URL}${endpoint}`;
+    const url = `${this.baseUrl}${endpoint}`;
     const headers = {
       'Content-Type': 'application/json',
       'Accept': 'application/json',

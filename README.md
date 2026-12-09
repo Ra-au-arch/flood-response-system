@@ -1,10 +1,16 @@
 # AI-Driven Flood Disaster Response and Decision Support System Using Machine Learning
 
-![System Status](https://img.shields.io/badge/System%20Status-Week%201%20Ready-brightgreen)
+![System Status](https://img.shields.io/badge/System%20Status-Live%20Release-brightgreen)
 ![Platform](https://img.shields.io/badge/Platform-macOS%20%7C%20Apple%20Silicon%20%28ARM64%29-blue)
 ![Backend](https://img.shields.io/badge/Backend-Spring%20Boot%203.x%20%7C%20Java%2017%2B-orange)
 ![Mobile](https://img.shields.io/badge/Mobile-Android%20%28Java%2FXML%29-green)
 ![ML Microservice](https://img.shields.io/badge/ML%20Service-FastAPI%20%7C%20Python%203.10%2B-teal)
+
+### Quick Links (Live on GitHub)
+- **Live Admin Command Center (Web Dashboard):** [https://ra-au-arch.github.io/flood-response-system/](https://ra-au-arch.github.io/flood-response-system/)
+  *(Syncs live citizen reports from Firebase Cloud Firestore directly in the browser. To connect full dispatch/ML actions, enter your Spring Boot backend or tunnel URL on the login screen.)*
+- **Download Citizen Android App (APK v2.0.0):** [Download FloodGuard-Citizen-v2.0.0-debug.apk](https://github.com/Ra-au-arch/flood-response-system/releases/download/v2.0.0/FloodGuard-Citizen-v2.0.0-debug.apk)
+  *(Android 7.0+ direct install; configure your backend server URL in app settings if connecting to a self-hosted or tunneled Spring Boot instance.)*
 
 ---
 
