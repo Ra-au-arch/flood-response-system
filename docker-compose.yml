@@ -1,0 +1,66 @@
+services:
+  # MySQL Database (ARM64 Apple Silicon & x86_64 Compatible)
+  mysql-db:
+    image: mysql:8.0
+    container_name: flood_mysql_db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: flood_response_db
+      MYSQL_USER: flood_admin
+      MYSQL_PASSWORD: flood_secure_password_2026
+      MYSQL_ROOT_PASSWORD: root_secure_password_2026
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "flood_admin", "-pflood_secure_password_2026"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Alias for mysql
+  mysql:
+    image: mysql:8.0
+    container_name: flood_mysql_db_alias
+    profiles: ["legacy-alias"]
+
+  # Python ML Prediction Service (FastAPI)
+  ml-service:
+    build:
+      context: ./ml-service
+      dockerfile: Dockerfile
+    container_name: flood_ml_service
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - APP_ENV=production
+      - PORT=8000
+    depends_on:
+      - mysql-db
+
+  # Spring Boot Backend API
+  backend-api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: flood_backend_api
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod
+      - DB_HOST=mysql-db
+      - DB_PORT=3306
+      - DB_NAME=flood_response_db
+      - DB_USER=flood_admin
+      - DB_PASSWORD=flood_secure_password_2026
+      - ML_SERVICE_URL=http://ml-service:8000
+    depends_on:
+      mysql-db:
+        condition: service_healthy
+
+volumes:
+  mysql_data:
+    driver: local

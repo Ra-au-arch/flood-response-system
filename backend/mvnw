@@ -1,0 +1,20 @@
+#!/bin/sh
+# ----------------------------------------------------------------------------
+# Maven Wrapper Executable for macOS / Linux
+# ----------------------------------------------------------------------------
+
+set -e
+
+# Ensure Homebrew and standard bin paths are in PATH
+export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+
+if command -v mvn >/dev/null 2>&1; then
+    exec mvn "$@"
+elif [ -x "/opt/homebrew/bin/mvn" ]; then
+    exec /opt/homebrew/bin/mvn "$@"
+elif [ -x "/usr/local/bin/mvn" ]; then
+    exec /usr/local/bin/mvn "$@"
+else
+    echo "Error: Maven (mvn) not found. Please install via: brew install maven" >&2
+    exit 1
+fi

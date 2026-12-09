@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Brand / Primary Palette (Disaster Response / Flood Safety) -->
+    <color name="primary">#0D47A1</color>
+    <color name="primary_dark">#0A387E</color>
+    <color name="primary_light">#E3F2FD</color>
+    <color name="primary_container">#1565C0</color>
+
+    <color name="secondary">#00838F</color>
+    <color name="secondary_light">#E0F7FA</color>
+    <color name="accent_orange">#FF6D00</color>
+    <color name="accent_orange_light">#FFF3E0</color>
+
+    <!-- Surfaces & Neutrals -->
+    <color name="background">#F8FAFC</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="surface_variant">#F1F5F9</color>
+    <color name="card_background">#FFFFFF</color>
+    <color name="card_stroke">#CBD5E1</color>
+    
+    <color name="text_primary">#0F172A</color>
+    <color name="text_secondary">#475569</color>
+    <color name="text_tertiary">#94A3B8</color>
+    <color name="text_white">#FFFFFF</color>
+    <color name="divider">#E2E8F0</color>
+
+    <!-- Form Input Box Palette -->
+    <color name="input_bg">#F1F5F9</color>
+    <color name="input_stroke">#94A3B8</color>
+    <color name="input_stroke_focused">#0D47A1</color>
+    <color name="input_text">#0F172A</color>
+    <color name="input_hint">#64748B</color>
+
+    <!-- Google Button Palette -->
+    <color name="google_btn_bg">#FFFFFF</color>
+    <color name="google_btn_stroke">#CBD5E1</color>
+    <color name="google_btn_text">#1F2937</color>
+    <color name="google_blue">#4285F4</color>
+    <color name="google_red">#EA4335</color>
+    <color name="google_yellow">#FBBC05</color>
+    <color name="google_green">#34A853</color>
+
+    <!-- Status Badges -->
+    <color name="status_pending_bg">#FEF3C7</color>
+    <color name="status_pending_text">#92400E</color>
+    <color name="status_assigned_bg">#DBEAFE</color>
+    <color name="status_assigned_text">#1E40AF</color>
+    <color name="status_in_progress_bg">#FFEDD5</color>
+    <color name="status_in_progress_text">#9A3412</color>
+    <color name="status_completed_bg">#DCFCE7</color>
+    <color name="status_completed_text">#166534</color>
+
+    <!-- Priority Levels -->
+    <color name="priority_critical">#DC2626</color>
+    <color name="priority_critical_bg">#FEE2E2</color>
+    <color name="priority_high">#EA580C</color>
+    <color name="priority_high_bg">#FFEDD5</color>
+    <color name="priority_medium">#D97706</color>
+    <color name="priority_medium_bg">#FEF3C7</color>
+    <color name="priority_low">#16A34A</color>
+    <color name="priority_low_bg">#DCFCE7</color>
+
+    <!-- Susceptibility Levels -->
+    <color name="suscep_very_high">#B91C1C</color>
+    <color name="suscep_high">#C2410C</color>
+    <color name="suscep_moderate">#B45309</color>
+    <color name="suscep_low">#15803D</color>
+    <color name="suscep_very_low">#047857</color>
+
+    <!-- Emergency Highlights -->
+    <color name="emergency_red">#EF4444</color>
+    <color name="emergency_banner_bg">#FEF2F2</color>
+    <color name="emergency_banner_border">#FCA5A5</color>
+</resources>

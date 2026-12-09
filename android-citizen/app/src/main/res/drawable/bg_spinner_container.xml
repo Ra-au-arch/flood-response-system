@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/input_bg" />
+            <stroke
+                android:width="1.5dp"
+                android:color="@color/primary" />
+            <corners android:radius="12dp" />
+        </shape>
+    </item>
+    <item
+        android:drawable="@drawable/ic_dropdown_arrow"
+        android:gravity="center_vertical|end"
+        android:end="14dp"
+        android:width="20dp"
+        android:height="20dp" />
+</layer-list>

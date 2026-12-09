@@ -1,0 +1,99 @@
+{
+  "model_name": "Random Forest Classifier for Pluvial Flood Susceptibility",
+  "model_version": "1.0.0-rf-pluvial",
+  "total_dataset_rows": 144119,
+  "train_samples": 115295,
+  "test_samples": 28824,
+  "accuracy": 99.99,
+  "f1_macro": 0.9999,
+  "f1_weighted": 0.9999,
+  "feature_columns": [
+    "Slope",
+    "Curvature",
+    "Aspect",
+    "TWI",
+    "FA",
+    "Drainage",
+    "Rainfall"
+  ],
+  "feature_importances": {
+    "Drainage": 0.9925,
+    "FA": 0.0059,
+    "Aspect": 0.0011,
+    "Curvature": 0.0003,
+    "Rainfall": 0.0002,
+    "Slope": 0.0,
+    "TWI": 0.0
+  },
+  "classification_report": {
+    "LOW": {
+      "precision": 1.0,
+      "recall": 0.9997091755125782,
+      "f1-score": 0.9998545666084933,
+      "support": 6877.0
+    },
+    "MODERATE": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 9656.0
+    },
+    "HIGH": {
+      "precision": 0.9997371879106439,
+      "recall": 1.0,
+      "f1-score": 0.999868576685504,
+      "support": 7608.0
+    },
+    "VERY_HIGH": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 4683.0
+    },
+    "accuracy": 0.9999306133777408,
+    "macro avg": {
+      "precision": 0.999934296977661,
+      "recall": 0.9999272938781445,
+      "f1-score": 0.9999307858234994,
+      "support": 28824.0
+    },
+    "weighted avg": {
+      "precision": 0.9999306316133839,
+      "recall": 0.9999306133777408,
+      "f1-score": 0.999930612891685,
+      "support": 28824.0
+    }
+  },
+  "confusion_matrix": [
+    [
+      6875,
+      0,
+      2,
+      0
+    ],
+    [
+      0,
+      9656,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      7608,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      4683
+    ]
+  ],
+  "classes": [
+    "LOW",
+    "MODERATE",
+    "HIGH",
+    "VERY_HIGH"
+  ]
+}

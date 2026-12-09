@@ -1,0 +1,102 @@
+<resources>
+    <string name="app_name">FloodGuard Citizen</string>
+    <string name="app_tagline">Flood Disaster Response &amp; Decision Support</string>
+
+    <!-- Auth -->
+    <string name="welcome_title">Flood Emergency Network</string>
+    <string name="welcome_subtitle">Geolocated citizen distress reporting and coordinated emergency response.</string>
+    <string name="login_title">Citizen Sign In</string>
+    <string name="login_button">Sign In</string>
+    <string name="sample_account_button">Use Sample Account</string>
+    <string name="register_title">Create Citizen Account</string>
+    <string name="register_button">Register Account</string>
+    <string name="dont_have_account">Don\'t have an account? Register</string>
+    <string name="already_have_account">Already have an account? Sign In</string>
+    <string name="email_hint">Email Address</string>
+    <string name="password_hint">Password</string>
+    <string name="name_hint">Full Name</string>
+    <string name="phone_hint">Emergency Contact Phone</string>
+
+    <!-- Home -->
+    <string name="home_greeting">Hello, %1$s</string>
+    <string name="home_subtitle">Disaster Response Network Active</string>
+    <string name="home_emergency_banner_title">Severe Flood Warning Active</string>
+    <string name="home_emergency_banner_desc">High precipitation and water surge reported in low-lying basins. Avoid underpasses and report rising water levels immediately.</string>
+    <string name="action_report_incident">Report Flood Incident</string>
+    <string name="action_my_reports">My Reported Incidents</string>
+    <string name="helpline_title">National Emergency Helpline</string>
+    <string name="helpline_number">112 / 1070 (Disaster Control)</string>
+    <string name="logout">Log Out</string>
+
+    <!-- Report Incident Form -->
+    <string name="report_title">Report Flood Incident</string>
+    
+    <!-- Location Section -->
+    <string name="section_location">1. Incident Location</string>
+    <string name="no_location_selected">No location selected yet</string>
+    <string name="btn_use_current_location">Use Current Location</string>
+    <string name="btn_select_on_map">Select Location on Map</string>
+    <string name="location_off_error">Location is turned off. Enable Location services or select the location manually.</string>
+    <string name="location_permission_denied">Location permission is required to use your current location. You can still select a location manually.</string>
+    <string name="location_acquired_success">Current device location acquired</string>
+    <string name="location_source_gps">Current device location</string>
+    <string name="location_source_map">Selected on map</string>
+    <string name="location_source_manual">Entered manually</string>
+
+    <!-- Map & Manual Coordinate Picker -->
+    <string name="map_picker_title">Select Incident Location</string>
+    <string name="map_tap_instruction">Tap on the map or drag the marker to pin the incident location.</string>
+    <string name="btn_confirm_location">Confirm Location</string>
+    <string name="btn_manual_coordinates">Enter Coordinates Manually</string>
+    <string name="btn_confirm_coordinates">Confirm Coordinates</string>
+    <string name="manual_lat_hint">Latitude (-90.0 to 90.0)</string>
+    <string name="manual_lng_hint">Longitude (-180.0 to 180.0)</string>
+
+    <!-- Water Level Section -->
+    <string name="section_water_level">2. Water Level Severity</string>
+    <string name="water_level_prompt">-- Select Observed Water Level --</string>
+    <string name="water_ankle">Ankle Level (0.2m) - Minor Runoff</string>
+    <string name="water_knee">Knee Level (0.5m) - Moderate Waterlogging</string>
+    <string name="water_waist">Waist Level (1.0m) - Hazardous Inundation</string>
+    <string name="water_chest">Chest Level (1.5m) - Severe Flood Surge</string>
+    <string name="water_submerged">Submerged / Rooftop (2.0m+) - Critical Submergence</string>
+
+    <!-- Affected People Section -->
+    <string name="section_affected">3. Estimated Affected People</string>
+    <string name="affected_counter_format">%1$d People Trapped / Affected</string>
+
+    <!-- Description Section -->
+    <string name="section_description">4. Incident Details / Landmarks</string>
+    <string name="description_hint">Describe trapped individuals, road blockage, power line hazards, or nearest major landmark (min 10 characters)...</string>
+
+    <!-- Photo Section -->
+    <string name="section_photo">5. Photographic Evidence (Optional)</string>
+    <string name="no_photo_attached">No photo attached</string>
+    <string name="btn_add_photo">Add Photo</string>
+    <string name="btn_remove_photo">Remove Photo</string>
+    <string name="take_photo">Take Photo</string>
+    <string name="choose_gallery">Choose from Gallery</string>
+
+    <!-- Submission -->
+    <string name="btn_submit_report">Submit Flood Report</string>
+    <string name="submit_report_button">Submit Report</string>
+
+    <!-- My Reports -->
+    <string name="my_reports_title">My Submitted Incidents</string>
+    <string name="empty_reports_message">You have not submitted any flood reports yet.\nTap + below to report an incident.</string>
+
+    <!-- Report Details -->
+    <string name="details_title">Incident Tracking Details</string>
+    <string name="incident_id_format">Incident #%1$d</string>
+    <string name="initial_assessment_title">Initial Incident Assessment</string>
+    <string name="susceptibility_label">Flood Susceptibility:</string>
+    <string name="susceptibility_pending_note">Flood susceptibility analysis will be available after environmental-data processing.</string>
+    <string name="priority_score_label">Initial Priority Level:</string>
+    <string name="priority_assessment_note">Initial local assessment based on submitted water level and affected people.</string>
+    <string name="recommended_resources_title">Recommended Emergency Response Assets</string>
+    <string name="tracking_timeline_title">Rescue Lifecycle Tracking</string>
+    <string name="stage_submitted">1. Report Submitted</string>
+    <string name="stage_assigned">2. Rescue Team Assigned</string>
+    <string name="stage_in_progress">3. Rescue Operation In Progress</string>
+    <string name="stage_completed">4. Mission Completed</string>
+</resources>

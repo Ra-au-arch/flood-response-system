@@ -1,0 +1,15 @@
+#!/bin/sh
+
+# Set default location for Gradle home
+DIRNAME="$(cd "$(dirname "$0")" && pwd)"
+APP_HOME="$DIRNAME"
+
+# Check if gradle command exists in path
+if command -v gradle >/dev/null 2>&1; then
+    exec gradle "$@"
+else
+    echo "Flood Citizen Android App"
+    echo "To build in Android Studio: Open the 'android-citizen' directory in Android Studio."
+    echo "To build via CLI: Install Gradle via 'brew install gradle' or use Android Studio's bundled Gradle."
+    exit 0
+fi
